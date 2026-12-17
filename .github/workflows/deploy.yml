@@ -1,0 +1,38 @@
+# .github/workflows/deploy.yml
+name: Build and deploy reporting-worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-2
+      REGISTRY: 111111111111.dkr.ecr.us-east-2.amazonaws.com
+      IMAGE: reporting-worker
+      BUCKET: acme-health-deploy-artifacts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to ECR
+        run: docker login -u AWS -p $(aws ecr get-login-password) $REGISTRY
+
+      - name: Build and push image
+        run: |
+          docker build --build-arg NUGET_TOKEN=${{ secrets.NUGET_TOKEN }} -t $REGISTRY/$IMAGE:latest .
+          docker push $REGISTRY/$IMAGE:latest
+
+      - name: Deploy to prod (rolling, one instance at a time)
+        run: |
+          zip -r deploy.zip appspec.yml scripts
+          aws s3 cp deploy.zip s3://$BUCKET/reporting-worker/deploy.zip
+          aws deploy create-deployment \
+            --application-name reporting-worker \
+            --deployment-group-name reporting-worker-prod \
+            --deployment-config-name CodeDeployDefault.OneAtATime \
+            --s3-location bucket=$BUCKET,key=reporting-worker/deploy.zip,bundleType=zip

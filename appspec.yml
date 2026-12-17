@@ -1,0 +1,8 @@
+# appspec.yml: CodeDeploy reads this from the root of deploy.zip.
+version: 0.0
+os: linux
+hooks:
+  ApplicationStart:
+    - location: scripts/start.sh
+      timeout: 300
+      runas: root

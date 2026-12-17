@@ -1,0 +1,36 @@
+{
+  "SecurityGroups": [
+    {
+      "GroupId": "sg-0a1b2c3d4e5f67890",
+      "GroupName": "launch-wizard-3",
+      "Description": "launch-wizard-3 created 2026-09-12T14:02:11.000Z",
+      "VpcId": "vpc-0123456789abcdef0",
+      "OwnerId": "111111111111",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 8080,
+          "ToPort": 8080,
+          "UserIdGroupPairs": [
+            { "GroupId": "sg-0fedcba9876543210", "Description": "from prod ALB" }
+          ]
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 22,
+          "ToPort": 22,
+          "IpRanges": [
+            { "CidrIp": "0.0.0.0/0", "Description": "temp - incident 9/12" }
+          ]
+        }
+      ],
+      "IpPermissionsEgress": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [ { "CidrIp": "0.0.0.0/0" } ]
+        }
+      ],
+      "Tags": []
+    }
+  ]
+}
